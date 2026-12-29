@@ -1,0 +1,25 @@
+[Unit]
+Description=Apply a tested Chengke website release
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=chengke-web
+Group=chengke-web
+UMask=0077
+ExecStart=/usr/bin/python3 -IB /etc/chengke-web/deploy.py
+WorkingDirectory=/var/lib/chengke-web
+TimeoutStartSec=15min
+CPUQuota=60%
+Nice=12
+MemoryMax=640M
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/chengke-web /srv/chengke-web
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes

@@ -1,0 +1,41 @@
+name: 城客官网 · 杭州发布检查
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chengke-hz-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: 检查正式数据、链接、视频格式和封面
+        run: |
+          python3 -IB scripts/test_site.py --prepare
+          node --check city-growth-engine-data.js
+          python3 -IB -c 'from pathlib import Path; p = Path("ops/hangzhou/deploy.py"); compile(p.read_bytes(),str(p),"exec")'
+  promote:
+    needs: check
+    if: github.repository == '784697524-ux/chengke' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+      - name: 仅将当前主分支的已验收版本提供给杭州
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git push origin "$GITHUB_SHA:refs/heads/hz-tested"

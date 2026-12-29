@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the tested Chengke website revision
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=2min
+AccuracySec=3s
+RandomizedDelaySec=5s
+Unit=chengke-web.service
+[Install]
+WantedBy=timers.target

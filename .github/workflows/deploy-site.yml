@@ -1,9 +1,6 @@
 name: 部署官网到阿里云 OSS
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
