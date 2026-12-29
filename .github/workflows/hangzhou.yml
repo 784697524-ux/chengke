@@ -33,7 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 1
+          # A fast-forward requires the previous tested commit even after failed checks.
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/workflows
       - name: 仅将当前主分支的已验收版本提供给杭州
         run: |
           set -euo pipefail
